@@ -4,6 +4,9 @@
   "type": "software",
   "title": "PCL-AKA: A PUF-Anchored, Escrow-Free Certificateless Authenticated Key Agreement Scheme with Machine-Checked Security for IoT",
   "version": "1.0.0",
+  "doi": "10.5281/zenodo.24753564",
+  "repository-code": "https://github.com/yangguizheng/pcl-aka",
+  "url": "https://doi.org/10.5281/zenodo.24753564",
   "authors": [
     {
       "family-names": "Lu",

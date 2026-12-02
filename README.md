@@ -1,6 +1,6 @@
 # PCL-AKA
 
-[![Zenodo DOI placeholder](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXXX)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24753564.svg)](https://doi.org/10.5281/zenodo.24753564)
 
 Reproducibility materials for **PCL-AKA: A PUF-Anchored, Escrow-Free Certificateless Authenticated Key Agreement Scheme with Machine-Checked Security for IoT**.
 
@@ -8,11 +8,11 @@ Reproducibility materials for **PCL-AKA: A PUF-Anchored, Escrow-Free Certificate
 **Affiliation:** Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China.  
 **Corresponding author:** Guizheng Yang, ygz@hcnu.edu.cn.  
 **Target journal:** *Journal of Information Security and Applications* (Elsevier).  
-**Software version:** 1.0.0.
+**Software version:** 1.0.0.  
+**Repository:** https://github.com/yangguizheng/pcl-aka  
+**Permanent archive (Zenodo):** https://doi.org/10.5281/zenodo.24753564
 
 The package contains symbolic models, archived proof output, a C/OpenSSL reference benchmark, recorded measurements, and manuscript figure generation. PCL-AKA combines PUF-derived device secrets with certificateless enrollment, a three-message NAXOS-style key exchange, and explicit key confirmation.
-
-The DOI above is a placeholder, not a registered identifier. Replace it with the assigned Zenodo DOI before publication and add that DOI to `CITATION.cff`.
 
 ## Repository structure
 
@@ -107,7 +107,7 @@ Figures retain the manuscript's protocol annotations, communication counts, and 
 
 ## License and citation
 
-The software and accompanying release materials are distributed under the [MIT License](LICENSE). GitHub citation metadata is provided in [CITATION.cff](CITATION.cff). Cite the software release using the assigned DOI; the entry below deliberately retains the DOI placeholder until registration:
+The software and accompanying release materials are distributed under the [MIT License](LICENSE). GitHub citation metadata is provided in [CITATION.cff](CITATION.cff). Cite the archived software release using its Zenodo DOI:
 
 ```bibtex
 @software{lu2026pclaka,
@@ -116,7 +116,7 @@ The software and accompanying release materials are distributed under the [MIT L
   year = {2026},
   version = {1.0.0},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.XXXXXXXX},
-  url = {https://doi.org/10.5281/zenodo.XXXXXXXX}
+  doi = {10.5281/zenodo.24753564},
+  url = {https://doi.org/10.5281/zenodo.24753564}
 }
 ```
