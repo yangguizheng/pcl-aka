@@ -1,0 +1,74 @@
+theory L1_baseline_Zhang2026
+/*
+  Baseline model of Zhang et al. (Sensors 2026, 26(9):2640, PMC13165549).
+  Section 4.4 signs the device identity and timestamp without peer or transcript
+  binding. Section 4.5 encrypts the data key under the gateway long-term key.
+  The model tests peer agreement and forward secrecy of the transmitted payload.
+  Expected results: an executable honest trace and two falsified security claims.
+*/
+begin
+
+builtins: signing, asymmetric-encryption, symmetric-encryption, hashing
+
+restriction Once:
+  "All x #i #j. Once(x)@i & Once(x)@j ==> #i = #j"
+
+restriction Eq:
+  "All x y #i. Eq(x, y)@i ==> x = y"
+
+rule Register_Dev:
+  [ Fr(~skD) ]
+  --[ Once(<'dev', $D>), RegDev($D) ]->
+  [ !DevLtk($D, ~skD), !DevPk($D, pk(~skD)), Out(pk(~skD)) ]
+
+rule Register_GW:
+  [ Fr(~skG) ]
+  --[ Once(<'gw', $G>), RegGW($G) ]->
+  [ !GWLtk($G, ~skG), !GWPk($G, pk(~skG)), Out(pk(~skG)) ]
+
+rule Reveal_GW_Ltk:
+  [ !GWLtk($G, ~skG) ]
+  --[ RevGW($G) ]->
+  [ Out(~skG) ]
+
+// Sec 4.4 + Sec 4.5 (Figure 2): Device intends to authenticate to $G1 and sends SED data
+rule Dev_Auth_And_SED:
+  let hmsg = h(<$D, ~ts>)
+      sig  = sign(hmsg, ~skD)
+      envK = aenc(~ksm4, pkG1)
+      encD = senc(~phi, ~ksm4)
+  in
+  [ !DevLtk($D, ~skD), !GWPk($G1, pkG1), Fr(~ts), Fr(~ksm4), Fr(~phi) ]
+  --[ Dev_Intended($D, $G1, ~ts), Dev_Sent_PHI($D, $G1, ~phi) ]->
+  [ Out(<$D, ~ts, sig>), Out(<envK, encD>) ]
+
+// Sec 4.4: Any gateway $G2 verifies signature over H3(lambda_D || ts)
+rule GW_Verify_Auth:
+  [ !GWLtk($G2, ~skG2), !DevPk($D, pkD), In(<$D, ts, sig>) ]
+  --[ Eq(verify(sig, h(<$D, ts>), pkD), true)
+    , GW_Accept_Auth($G2, $D, ts) ]->
+  [ ]
+
+// Sanity check: honest protocol runs
+lemma baseline_exec:
+  exists-trace
+  "Ex D G ts #i #j. Dev_Intended(D, G, ts)@i & GW_Accept_Auth(G, D, ts)@j
+     & not (Ex #r. RevGW(G)@r)"
+
+// Claim 1 (Sec 6 two-way authentication): if G2 accepts D for ts, D intended G2
+// Expected: falsified by cross-gateway forwarding without key compromise.
+lemma baseline_peer_agreement:
+  "All G2 D ts #j.
+     GW_Accept_Auth(G2, D, ts)@j
+     ==> (Ex #i. Dev_Intended(D, G2, ts)@i & i < j)"
+
+// Claim 2 (Sec 6 forward security): if G's long-term key leaks AFTER sending SED,
+// past payload phi stays secret.
+// Expected: FALSIFIED because k_sm4 is encrypted under long-term pk_G (Figure 2/3).
+lemma baseline_data_fs:
+  "All D G phi #i.
+     ( Dev_Sent_PHI(D, G, phi)@i
+     & (All #r. RevGW(G)@r ==> i < r) )
+     ==> not (Ex #k. K(phi)@k)"
+
+end

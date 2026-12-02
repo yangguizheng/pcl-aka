@@ -1,0 +1,81 @@
+{
+  "cpu_model": "AMD Ryzen Threadripper PRO 7945WX 12-Cores",
+  "openssl_version": "OpenSSL 3.0.13 30 Jan 2024",
+  "sm4_aead_cipher": "AES-128-GCM (fallback)",
+  "fe_mode": "software_code_offset_3x_rep_with_real_gen_and_noise",
+  "n_prim": 5000, "n_handshake": 2000,
+  "fe_ber_study_2000_trials": [
+    {"ber": 0.0000, "recovered": 2000, "trials": 2000, "failure_rate": 0.00000},
+    {"ber": 0.0050, "recovered": 1963, "trials": 2000, "failure_rate": 0.01850},
+    {"ber": 0.0100, "recovered": 1853, "trials": 2000, "failure_rate": 0.07350},
+    {"ber": 0.0200, "recovered": 1446, "trials": 2000, "failure_rate": 0.27700}
+  ],
+  "primitives_us": {
+    "sm2_mul_gen": {"median": 214.854, "mean": 215.349, "p95": 218.870},
+    "sm2_mul_pt": {"median": 214.394, "mean": 214.915, "p95": 218.420},
+    "sm2_add": {"median": 0.350, "mean": 0.353, "p95": 0.371},
+    "sm3": {"median": 0.741, "mean": 0.753, "p95": 0.771},
+    "hmac_sm3": {"median": 1.693, "mean": 1.712, "p95": 1.753},
+    "fe_rep_sm3": {"median": 0.390, "mean": 0.390, "p95": 0.401},
+    "sm4_gcm_128B_enc": {"median": 0.571, "mean": 0.585, "p95": 0.611},
+    "sm4_gcm_128B_dec": {"median": 0.480, "mean": 0.486, "p95": 0.511},
+    "p256_mul_gen": {"median": 4.817, "mean": 4.836, "p95": 4.867},
+    "p256_mul_pt": {"median": 29.054, "mean": 29.157, "p95": 29.275},
+    "p256_add": {"median": 0.591, "mean": 0.598, "p95": 0.621},
+    "sha256": {"median": 0.331, "mean": 0.334, "p95": 0.341},
+    "hmac_sha256": {"median": 0.832, "mean": 0.842, "p95": 0.861},
+    "fe_rep_sha256": {"median": 0.221, "mean": 0.226, "p95": 0.241},
+    "aes128_gcm_128B_enc": {"median": 0.541, "mean": 0.546, "p95": 0.571},
+    "aes128_gcm_128B_dec": {"median": 0.461, "mean": 0.463, "p95": 0.471},
+    "x25519_keygen": {"median": 27.671, "mean": 27.772, "p95": 27.872},
+    "x25519_derive": {"median": 24.708, "mean": 24.724, "p95": 24.897}
+  },
+  "handshakes": {
+    "pcl_sm2_cached": {
+      "trials": 2000, "ok": 2000, "enroll_verify_ok": 1,
+      "negative_tests_passed": 5, "negative_tests_total": 5,
+      "device_us": {"median": 900.428, "mean": 900.411, "p95": 909.763},
+      "gateway_us": {"median": 899.967, "mean": 899.698, "p95": 911.265},
+      "total_us": {"median": 1800.506, "mean": 1800.109, "p95": 1818.734}
+    },
+    "pcl_sm2_online": {
+      "trials": 2000, "ok": 2000, "enroll_verify_ok": 1,
+      "negative_tests_passed": 6, "negative_tests_total": 6,
+      "device_us": {"median": 1131.598, "mean": 1130.412, "p95": 1143.665},
+      "gateway_us": {"median": 1129.563, "mean": 1128.486, "p95": 1142.304},
+      "total_us": {"median": 2263.855, "mean": 2258.898, "p95": 2281.672}
+    },
+    "pcl_p256_cached": {
+      "trials": 2000, "ok": 2000, "enroll_verify_ok": 1,
+      "negative_tests_passed": 5, "negative_tests_total": 5,
+      "device_us": {"median": 128.264, "mean": 128.742, "p95": 131.959},
+      "gateway_us": {"median": 127.773, "mean": 128.238, "p95": 131.479},
+      "total_us": {"median": 256.367, "mean": 256.980, "p95": 261.274}
+    },
+    "pcl_p256_online": {
+      "trials": 2000, "ok": 2000, "enroll_verify_ok": 1,
+      "negative_tests_passed": 6, "negative_tests_total": 6,
+      "device_us": {"median": 164.068, "mean": 164.572, "p95": 167.273},
+      "gateway_us": {"median": 163.647, "mean": 164.127, "p95": 166.781},
+      "total_us": {"median": 328.145, "mean": 328.699, "p95": 332.572}
+    }
+  },
+  "endpoint_comparisons_us": {
+    "zhang2026_auth_only_side": 646.675,
+    "zhang2026_auth_only_total": 1293.350,
+    "zhang2026_auth_plus_sed_dev": 1292.089,
+    "zhang2026_auth_plus_sed_gw": 1291.888,
+    "zhang2026_auth_plus_sed_total": 2583.978,
+    "pcl_sm2_cached_endpoint_b_total": 1801.558,
+    "pcl_sm2_online_endpoint_b_total": 2264.906,
+    "pcl_p256_cached_endpoint_b_total": 257.369,
+    "ratio_cached_epA_vs_zhang_auth": 1.392,
+    "ratio_cached_epB_vs_zhang_auth_sed": 0.697,
+    "ratio_online_epB_vs_zhang_auth_sed": 0.877
+  },
+  "projected_zhang2026_table3_ms": {
+    "model_T_smec_ms": 10.0426, "model_T_paec_ms": 0.0833,
+    "zhang2026_auth_total_ms": 60.4222, "zhang2026_auth_plus_sed_total_ms": 120.7611,
+    "pcl_cached_total_ms": 80.3408, "pcl_online_total_ms": 100.5926
+  }
+}

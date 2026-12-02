@@ -1,0 +1,51 @@
+{
+  "cff-version": "1.2.0",
+  "message": "If you use these reproducibility materials, please cite this software release.",
+  "type": "software",
+  "title": "PCL-AKA: A PUF-Anchored, Escrow-Free Certificateless Authenticated Key Agreement Scheme with Machine-Checked Security for IoT",
+  "version": "1.0.0",
+  "authors": [
+    {
+      "family-names": "Lu",
+      "given-names": "Dongyu",
+      "affiliation": "Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China"
+    },
+    {
+      "family-names": "Yang",
+      "given-names": "Guizheng",
+      "affiliation": "Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China",
+      "email": "ygz@hcnu.edu.cn"
+    },
+    {
+      "family-names": "Tan",
+      "given-names": "Kejiu",
+      "affiliation": "Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China"
+    },
+    {
+      "family-names": "Luo",
+      "given-names": "Chengdong",
+      "affiliation": "Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China"
+    },
+    {
+      "family-names": "Wang",
+      "given-names": "Caixia",
+      "affiliation": "Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China"
+    },
+    {
+      "family-names": "Zhou",
+      "given-names": "Jingsong",
+      "affiliation": "Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China"
+    }
+  ],
+  "abstract": "Reproducibility software accompanying the PCL-AKA manuscript: Tamarin models and archived proof output, a C/OpenSSL reference benchmark, recorded measurements, and Python figure-generation code. The PCL-AKA symbolic model assumes honest enrollment and fixed public-key bindings. PUF responses and fuzzy-extractor BER experiments are software simulations. The archived OpenSSL 3.0.13 measurements use AES-128-GCM when SM4-GCM is unavailable.",
+  "keywords": [
+    "Internet of Things",
+    "authenticated key agreement",
+    "physical unclonable function",
+    "certificateless cryptography",
+    "Tamarin",
+    "formal verification",
+    "reproducibility"
+  ],
+  "license": "MIT"
+}

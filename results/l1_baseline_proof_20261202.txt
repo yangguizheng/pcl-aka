@@ -1,0 +1,216 @@
+maude tool: 'maude'
+ checking version: 3.5.1. OK.
+ checking installation: OK.
+[Theory L1_baseline_Zhang2026] Theory loaded
+[Theory L1_baseline_Zhang2026] Theory translated
+[Theory L1_baseline_Zhang2026] Derivation checks started
+[Theory L1_baseline_Zhang2026] Derivation checks ended
+[Theory L1_baseline_Zhang2026] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+theory L1_baseline_Zhang2026
+
+begin
+
+// Function signature and definition of the equational theory E
+
+functions: adec/2, aenc/2, fst/1, h/1, pair/2, pk/1, sdec/2, senc/2,
+           sign/2, snd/1, true/0, verify/3
+equations:
+    adec(aenc(x.1, pk(x.2)), x.2) = x.1,
+    fst(<x.1, x.2>) = x.1,
+    sdec(senc(x.1, x.2), x.2) = x.1,
+    snd(<x.1, x.2>) = x.2,
+    verify(sign(x.1, x.2), x.1, pk(x.2)) = true
+
+restriction Once:
+  "∀ x #i #j. ((Once( x ) @ #i) ∧ (Once( x ) @ #j)) ⇒ (#i = #j)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ x #i #j. ((Once( x ) @ #i) ∧ (Once( x ) @ #j)) ⇒ (#i = #j)"
+  */
+
+restriction Eq:
+  "∀ x y #i. (Eq( x, y ) @ #i) ⇒ (x = y)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ x y #i. (Eq( x, y ) @ #i) ⇒ (x = y)"
+  */
+
+rule (modulo E) Register_Dev:
+   [ Fr( ~skD ) ]
+  --[ Once( <'dev', $D> ), RegDev( $D ) ]->
+   [ !DevLtk( $D, ~skD ), !DevPk( $D, pk(~skD) ), Out( pk(~skD) ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Register_GW:
+   [ Fr( ~skG ) ]
+  --[ Once( <'gw', $G> ), RegGW( $G ) ]->
+   [ !GWLtk( $G, ~skG ), !GWPk( $G, pk(~skG) ), Out( pk(~skG) ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Reveal_GW_Ltk:
+   [ !GWLtk( $G, ~skG ) ] --[ RevGW( $G ) ]-> [ Out( ~skG ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Dev_Auth_And_SED:
+   [
+   !DevLtk( $D, ~skD ), !GWPk( $G1, pkG1 ), Fr( ~ts ), Fr( ~ksm4 ),
+   Fr( ~phi )
+   ]
+  --[ Dev_Intended( $D, $G1, ~ts ), Dev_Sent_PHI( $D, $G1, ~phi ) ]->
+   [
+   Out( <$D, ~ts, sign(h(<$D, ~ts>), ~skD)> ),
+   Out( <aenc(~ksm4, pkG1), senc(~phi, ~ksm4)> )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) GW_Verify_Auth:
+   [ !GWLtk( $G2, ~skG2 ), !DevPk( $D, pkD ), In( <$D, ts, sig> ) ]
+  --[
+  Eq( verify(sig, h(<$D, ts>), pkD), true ), GW_Accept_Auth( $G2, $D, ts )
+  ]->
+   [ ]
+
+  /*
+  rule (modulo AC) GW_Verify_Auth:
+     [ !GWLtk( $G2, ~skG2 ), !DevPk( $D, pkD ), In( <$D, ts, sig> ) ]
+    --[ Eq( z, true ), GW_Accept_Auth( $G2, $D, ts ) ]->
+     [ ]
+    variants (modulo AC)
+    1. $D    = $D.8
+       pkD   = pkD.8
+       sig   = sig.8
+       ts    = ts.8
+       z     = verify(sig.8, h(<$D.8, ts.8>), pkD.8)
+    
+    2. $D    = $x.8
+       pkD   = pk(x.11)
+       sig   = sign(h(<$x.8, x.12>), x.11)
+       ts    = x.12
+       z     = true
+  */
+
+lemma baseline_exec:
+  exists-trace
+  "∃ D G ts #i #j.
+    ((Dev_Intended( D, G, ts ) @ #i) ∧ (GW_Accept_Auth( G, D, ts ) @ #j)) ∧
+    (¬(∃ #r. RevGW( G ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ D G ts #i #j.
+  (Dev_Intended( D, G, ts ) @ #i) ∧ (GW_Accept_Auth( G, D, ts ) @ #j)
+ ∧
+  ∀ #r. (RevGW( G ) @ #r) ⇒ ⊥"
+*/
+simplify
+solve( !DevLtk( $D, ~skD ) ▶₀ #i )
+  case Register_Dev
+  solve( !GWPk( $G1, pkG1 ) ▶₁ #i )
+    case Register_GW
+    solve( !GWLtk( $G1, ~skG2 ) ▶₀ #j )
+      case Register_GW
+      solve( !DevPk( $D, pk(x) ) ▶₁ #j )
+        case Register_Dev
+        solve( !KU( ~ts ) @ #vk.3 )
+          case Dev_Auth_And_SED
+          solve( !KU( sign(h(<$D, ~ts>), ~skD) ) @ #vk.4 )
+            case Dev_Auth_And_SED
+            SOLVED // trace found
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma baseline_peer_agreement:
+  all-traces
+  "∀ G2 D ts #j.
+    (GW_Accept_Auth( G2, D, ts ) @ #j) ⇒
+    (∃ #i. (Dev_Intended( D, G2, ts ) @ #i) ∧ (#i < #j))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ G2 D ts #j.
+  (GW_Accept_Auth( G2, D, ts ) @ #j)
+ ∧
+  ∀ #i. (Dev_Intended( D, G2, ts ) @ #i) ⇒ ¬(#i < #j)"
+*/
+simplify
+solve( !GWLtk( $G2, ~skG2 ) ▶₀ #j )
+  case Register_GW
+  solve( !DevPk( $D, pk(x) ) ▶₁ #j )
+    case Register_Dev
+    solve( !KU( sign(h(<$D, ts>), ~skD) ) @ #vk.4 )
+      case Dev_Auth_And_SED
+      solve( !KU( ~ts ) @ #vk.4 )
+        case Dev_Auth_And_SED
+        SOLVED // trace found
+      qed
+    qed
+  qed
+qed
+
+lemma baseline_data_fs:
+  all-traces
+  "∀ D G phi #i.
+    ((Dev_Sent_PHI( D, G, phi ) @ #i) ∧
+     (∀ #r. (RevGW( G ) @ #r) ⇒ (#i < #r))) ⇒
+    (¬(∃ #k. K( phi ) @ #k))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ D G phi #i.
+  (Dev_Sent_PHI( D, G, phi ) @ #i)
+ ∧
+  (∀ #r. (RevGW( G ) @ #r) ⇒ #i < #r) ∧ (∃ #k. (K( phi ) @ #k))"
+*/
+simplify
+solve( !DevLtk( $D, ~skD ) ▶₀ #i )
+  case Register_Dev
+  solve( !GWPk( $G1, pkG1 ) ▶₁ #i )
+    case Register_GW
+    solve( !KU( ~phi ) @ #vk )
+      case Dev_Auth_And_SED
+      solve( !KU( ~ksm4 ) @ #vk.1 )
+        case Dev_Auth_And_SED
+        solve( !KU( ~skG ) @ #vk.2 )
+          case Reveal_GW_Ltk
+          SOLVED // trace found
+        qed
+      qed
+    qed
+  qed
+qed
+
+/* All wellformedness checks were successful. */
+
+/*
+Generated from:
+Tamarin version 1.12.0
+Maude version 3.5.1
+Git revision: 82780bbaf3328a45f624ddb41e51bf75425f851c (with uncommited changes), branch: master
+Compiled at: 2026-03-07 14:22:39.174278293 UTC
+*/
+
+end
+
+==============================================================================
+summary of summaries:
+
+analyzed: models/l1_baseline.spthy
+
+  processing time: 0.21s
+  
+  baseline_exec (exists-trace): verified (8 steps)
+  baseline_peer_agreement (all-traces): falsified - found trace (6 steps)
+  baseline_data_fs (all-traces): falsified - found trace (7 steps)
+
+==============================================================================

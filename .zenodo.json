@@ -1,0 +1,43 @@
+{
+  "title": "PCL-AKA: A PUF-Anchored, Escrow-Free Certificateless Authenticated Key Agreement Scheme with Machine-Checked Security for IoT",
+  "description": "Reproducibility software accompanying the PCL-AKA manuscript: Tamarin models and archived proof output, a C/OpenSSL reference benchmark, recorded measurements, and Python figure-generation code. The PCL-AKA symbolic model assumes honest enrollment and fixed public-key bindings. PUF responses and fuzzy-extractor BER experiments are software simulations. The archived OpenSSL 3.0.13 measurements use AES-128-GCM when SM4-GCM is unavailable.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "Lu, Dongyu",
+      "affiliation": "Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China"
+    },
+    {
+      "name": "Yang, Guizheng",
+      "affiliation": "Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China"
+    },
+    {
+      "name": "Tan, Kejiu",
+      "affiliation": "Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China"
+    },
+    {
+      "name": "Luo, Chengdong",
+      "affiliation": "Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China"
+    },
+    {
+      "name": "Wang, Caixia",
+      "affiliation": "Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China"
+    },
+    {
+      "name": "Zhou, Jingsong",
+      "affiliation": "Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China"
+    }
+  ],
+  "keywords": [
+    "Internet of Things",
+    "authenticated key agreement",
+    "physical unclonable function",
+    "certificateless cryptography",
+    "Tamarin",
+    "formal verification",
+    "reproducibility"
+  ]
+}

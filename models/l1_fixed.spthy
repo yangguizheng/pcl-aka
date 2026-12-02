@@ -1,0 +1,290 @@
+theory L1_fixed_PCL_AKA
+/*
+  Formal symbolic model of PCL-AKA handshake under honest enrollment and fixed public-key
+  bindings (Tamarin 1.12.0 / Maude 3.5.1).
+  Model scope:
+    - Models honest one-time enrollment and trusted public-key bindings (!DevPk, !GWPk).
+      Type-I public-key replacement and malicious KGC issuance are outside this symbolic
+      model and are addressed analytically via the certificateless public-key equation
+      and computational assumptions in Section 6.1.
+    - Models 7 granular compromise rules: RevNVM, RevKGC (passive leak of partial key tD),
+      RevPUF, RevGW, RevEphD, RevEphG, and RevSK (session-key reveal of non-target sessions).
+    - NAXOS-hardened 3-DH with strict domain separation between SK ('sess') and kc ('conf').
+    - Verifies 16 lemmas including dual-sided bilateral ESL (esl_both_D and esl_both_G),
+      bidirectional KCI (kci_D and kci_G), bidirectional injective agreement, and non-vacuity.
+*/
+begin
+
+builtins: diffie-hellman, hashing, symmetric-encryption
+
+functions: clsk/2, mac/2, puf/2 [private]
+
+restriction Once:
+  "All x #i #j. Once(x)@i & Once(x)@j ==> #i = #j"
+
+restriction Eq:
+  "All x y #i. Eq(x, y)@i ==> x = y"
+
+// Registration: honest enrollment, fixed public-key bindings, no CRP storage at KGC/GW.
+rule Register_Dev:
+  let R   = puf(~pufid, ~c)
+      xD  = h(<'sk', R>)
+      msk = h(<'mask', R>)
+      ctD = senc(~tD, msk)
+      skD = clsk(xD, ~tD)
+      pkD = 'g'^skD
+  in
+  [ Fr(~pufid), Fr(~c), Fr(~tD) ]
+  --[ Once(<'dev', $D>), RegDev($D) ]->
+  [ !Dev($D, ~pufid, ~c, ~tD, ctD)
+  , !DevKGC($D, ~tD)
+  , !DevPk($D, pkD)
+  , Out(pkD) ]
+
+rule Register_GW:
+  let skG = clsk(~xG, ~tG)
+      pkG = 'g'^skG
+  in
+  [ Fr(~xG), Fr(~tG) ]
+  --[ Once(<'gw', $GW>), RegGW($GW) ]->
+  [ !GW($GW, skG), !GWPk($GW, pkG), Out(pkG) ]
+
+// Seven compromise interfaces, including session-key reveal.
+rule Reveal_NVM:
+  [ !Dev($D, ~pufid, ~c, ~tD, ctD) ]
+  --[ RevNVM($D) ]->
+  [ Out(<~c, ctD>) ]
+
+rule Reveal_KGC:
+  [ !DevKGC($D, ~tD) ]
+  --[ RevKGC($D) ]->
+  [ Out(~tD) ]
+
+rule Reveal_PUF:
+  [ !Dev($D, ~pufid, ~c, ~tD, ctD) ]
+  --[ RevPUF($D) ]->
+  [ Out(puf(~pufid, ~c)) ]
+
+rule Reveal_GW:
+  [ !GW($GW, skG) ]
+  --[ RevGW($GW) ]->
+  [ Out(skG) ]
+
+rule Reveal_EphD:
+  [ !EphD($D, $GW, ~tid, ~eD) ]
+  --[ RevEphD($D, $GW, ~tid) ]->
+  [ Out(~eD) ]
+
+rule Reveal_EphG:
+  [ !EphG($GW, $D, ~gid, ~eG) ]
+  --[ RevEphG($GW, $D, ~gid) ]->
+  [ Out(~eG) ]
+
+rule Reveal_SK:
+  [ !SessKeyStore(sk) ]
+  --[ RevSK(sk) ]->
+  [ Out(sk) ]
+
+// Three-message, signature-free NAXOS-3-DH authenticated key agreement.
+rule D_1:
+  let R     = puf(~pufid, ~c)
+      xD    = h(<'sk', R>)
+      skD   = clsk(xD, ~tD)
+      eDhat = h(<'eph', ~eD, skD>)
+      ED    = 'g'^eDhat
+  in
+  [ !Dev($D, ~pufid, ~c, ~tD, ctD), !GWPk($GW, pkG), Fr(~eD), Fr(~tid) ]
+  --[ D_Start($D, $GW, ~tid) ]->
+  [ StD1($D, $GW, ~tid, ~pufid, ~c, ~tD, ~eD, pkG)
+  , !EphD($D, $GW, ~tid, ~eD)
+  , Out(<$D, $GW, ED>) ]
+
+rule G_1:
+  let eGhat = h(<'eph', ~eG, skG>)
+      EG    = 'g'^eGhat
+      K1    = ED^eGhat
+      K2    = pkD^eGhat
+      K3    = ED^skG
+      tr    = <$D, $GW, ED, EG>
+      SK    = h(<'sess', K1, K2, K3, tr>)
+      kc    = h(<'conf', K1, K2, K3, tr>)
+      tagG  = mac(kc, <'tagGW', tr>)
+  in
+  [ !GW($GW, skG), !DevPk($D, pkD), In(<$D, $GW, ED>), Fr(~eG), Fr(~gid) ]
+  --[ G_running($GW, $D, ~gid, SK) ]->
+  [ StG1($GW, $D, ~gid, SK, kc, tr)
+  , !EphG($GW, $D, ~gid, ~eG)
+  , Out(<EG, tagG>) ]
+
+rule D_2:
+  let R     = puf(~pufid, ~c)
+      xD    = h(<'sk', R>)
+      skD   = clsk(xD, ~tD)
+      eDhat = h(<'eph', ~eD, skD>)
+      ED    = 'g'^eDhat
+      K1    = EG^eDhat
+      K2    = EG^skD
+      K3    = pkG^eDhat
+      tr    = <$D, $GW, ED, EG>
+      SK    = h(<'sess', K1, K2, K3, tr>)
+      kc    = h(<'conf', K1, K2, K3, tr>)
+      tagD  = mac(kc, <'tagDev', tr>)
+  in
+  [ StD1($D, $GW, ~tid, ~pufid, ~c, ~tD, ~eD, pkG), In(<EG, tagG>) ]
+  --[ Eq(tagG, mac(kc, <'tagGW', tr>))
+    , D_commit($D, $GW, ~tid, SK)
+    , SessKeyD($D, $GW, ~tid, SK) ]->
+  [ Out(tagD), !SessKeyStore(SK) ]
+
+rule G_2:
+  [ StG1($GW, $D, ~gid, SK, kc, tr), In(tagD) ]
+  --[ Eq(tagD, mac(kc, <'tagDev', tr>))
+    , G_commit($GW, $D, ~gid, SK)
+    , SessKeyG($GW, $D, ~gid, SK) ]->
+  [ !SessKeyStore(SK) ]
+
+// Sixteen lemmas with explicit compromise conditions and session-key reveal exclusions.
+lemma exec:
+  exists-trace
+  "Ex D GW tid gid sk #i #j.
+     D_commit(D, GW, tid, sk)@i & G_commit(GW, D, gid, sk)@j
+     & not (Ex #r. RevPUF(D)@r) & not (Ex #r. RevNVM(D)@r)
+     & not (Ex #r. RevKGC(D)@r) & not (Ex #r. RevGW(GW)@r)
+     & not (Ex #r. RevSK(sk)@r)"
+
+lemma sk_secrecy_D:
+  "All D GW tid sk #i.
+     ( SessKeyD(D, GW, tid, sk)@i
+     & not (Ex #r. RevSK(sk)@r)
+     & not (Ex #r. RevPUF(D)@r) & not (Ex #r. RevGW(GW)@r)
+     & not (Ex #r. RevEphD(D, GW, tid)@r)
+     & not (Ex gid #r. RevEphG(GW, D, gid)@r) )
+     ==> not (Ex #k. K(sk)@k)"
+
+lemma sk_secrecy_G:
+  "All GW D gid sk #i.
+     ( SessKeyG(GW, D, gid, sk)@i
+     & not (Ex #r. RevSK(sk)@r)
+     & not (Ex #r. RevPUF(D)@r) & not (Ex #r. RevGW(GW)@r)
+     & not (Ex tid #r. RevEphD(D, GW, tid)@r)
+     & not (Ex #r. RevEphG(GW, D, gid)@r) )
+     ==> not (Ex #k. K(sk)@k)"
+
+// Perfect Forward Secrecy: all long-term secrets (PUF+NVM+KGC+GW) leak AFTER D_commit
+lemma pfs:
+  "All D GW tid sk #i.
+     ( D_commit(D, GW, tid, sk)@i
+     & not (Ex #r. RevSK(sk)@r)
+     & not (Ex #r. RevEphD(D, GW, tid)@r)
+     & not (Ex gid #r. RevEphG(GW, D, gid)@r)
+     & (All #r. RevPUF(D)@r ==> i < r)
+     & (All #r. RevNVM(D)@r ==> i < r)
+     & (All #r. RevKGC(D)@r ==> i < r)
+     & (All #r. RevGW(GW)@r ==> i < r) )
+     ==> not (Ex #k. K(sk)@k)"
+
+// Unilateral ESL resistance (Device ephemeral leaks)
+lemma esl_D:
+  "All D GW tid sk #i.
+     ( D_commit(D, GW, tid, sk)@i
+     & not (Ex #r. RevSK(sk)@r)
+     & not (Ex #r. RevPUF(D)@r) & not (Ex #r. RevGW(GW)@r)
+     & not (Ex gid #r. RevEphG(GW, D, gid)@r) )
+     ==> not (Ex #k. K(sk)@k)"
+
+// Unilateral ESL resistance (Gateway ephemeral leaks)
+lemma esl_G:
+  "All D GW tid sk #i.
+     ( D_commit(D, GW, tid, sk)@i
+     & not (Ex #r. RevSK(sk)@r)
+     & not (Ex #r. RevPUF(D)@r) & not (Ex #r. RevGW(GW)@r)
+     & not (Ex #r. RevEphD(D, GW, tid)@r) )
+     ==> not (Ex #k. K(sk)@k)"
+
+// Bilateral ESL resistance (BOTH raw eD and eG leak; Device commit view)
+lemma esl_both_D:
+  "All D GW tid sk #i.
+     ( D_commit(D, GW, tid, sk)@i
+     & not (Ex #r. RevSK(sk)@r)
+     & not (Ex #r. RevPUF(D)@r) & not (Ex #r. RevGW(GW)@r) )
+     ==> not (Ex #k. K(sk)@k)"
+
+// Bilateral ESL resistance (BOTH raw eD and eG leak; Gateway commit view)
+lemma esl_both_G:
+  "All GW D gid sk #i.
+     ( G_commit(GW, D, gid, sk)@i
+     & not (Ex #r. RevSK(sk)@r)
+     & not (Ex #r. RevPUF(D)@r) & not (Ex #r. RevGW(GW)@r) )
+     ==> not (Ex #k. K(sk)@k)"
+
+// KCI resistance (Device side: D's PUF+NVM+KGC all compromised before c; GW & eD uncompromised)
+lemma kci_D:
+  "All D GW tid sk #c.
+     ( D_commit(D, GW, tid, sk)@c
+     & not (Ex #r. RevEphD(D, GW, tid)@r)
+     & (All #r. RevGW(GW)@r ==> c < r) )
+     ==> (Ex gid #t. G_running(GW, D, gid, sk)@t & t < c)"
+
+// KCI resistance (Gateway side: GW's skG compromised before c; D's PUF & eG uncompromised)
+lemma kci_G:
+  "All GW D gid sk #c.
+     ( G_commit(GW, D, gid, sk)@c
+     & not (Ex #r. RevEphG(GW, D, gid)@r)
+     & (All #r. RevPUF(D)@r ==> c < r) )
+     ==> (Ex tid #t. D_commit(D, GW, tid, sk)@t & t < c)"
+
+// Passive KGC escrow-freeness (RevKGC + RevNVM at any time; PUF, GW, eG, target SK uncompromised)
+lemma escrow_free:
+  "All GW D gid sk #c.
+     ( G_commit(GW, D, gid, sk)@c
+     & not (Ex #r. RevSK(sk)@r)
+     & not (Ex #r. RevPUF(D)@r) & not (Ex #r. RevGW(GW)@r)
+     & not (Ex #r. RevEphG(GW, D, gid)@r) )
+     ==> ( not (Ex #k. K(sk)@k)
+         & (Ex tid #t. D_commit(D, GW, tid, sk)@t & t < c) )"
+
+// Anti-cloning under NVM theft (RevNVM + RevKGC at any time; PUF, GW, eG uncompromised)
+lemma anti_clone:
+  "All GW D gid sk #c.
+     ( G_commit(GW, D, gid, sk)@c
+     & not (Ex #r. RevPUF(D)@r) & not (Ex #r. RevGW(GW)@r)
+     & not (Ex #r. RevEphG(GW, D, gid)@r) )
+     ==> (Ex tid #t. D_commit(D, GW, tid, sk)@t & t < c)"
+
+// Injective mutual authentication (Device side -> unique prior G_running)
+lemma auth_injective_D:
+  "All D GW tid sk #c.
+     ( D_commit(D, GW, tid, sk)@c
+     & not (Ex #r. RevEphD(D, GW, tid)@r)
+     & (All #r. RevGW(GW)@r ==> c < r) )
+     ==> ( (Ex gid #t. G_running(GW, D, gid, sk)@t & t < c)
+         & not (Ex tid2 #c2. D_commit(D, GW, tid2, sk)@c2 & not(#c = #c2)) )"
+
+// Injective mutual authentication (Gateway side -> unique prior D_commit)
+lemma auth_injective_G:
+  "All GW D gid sk #c.
+     ( G_commit(GW, D, gid, sk)@c
+     & not (Ex #r. RevEphG(GW, D, gid)@r)
+     & (All #r. RevPUF(D)@r ==> c < r)
+     & (All #r. RevGW(GW)@r ==> c < r) )
+     ==> ( (Ex tid #t. D_commit(D, GW, tid, sk)@t & t < c)
+         & not (Ex gid2 #c2. G_commit(GW, D, gid2, sk)@c2 & not(#c = #c2)) )"
+
+// Session-key uniqueness across device commits
+lemma sk_unique:
+  "All D1 GW1 t1 D2 GW2 t2 sk #i #j.
+     ( D_commit(D1, GW1, t1, sk)@i & D_commit(D2, GW2, t2, sk)@j )
+     ==> #i = #j"
+
+// Non-vacuity witness: BOTH PUF and NVM leak before c -> adversary impersonates D to GW
+lemma impersonation_if_puf_and_nvm:
+  exists-trace
+  "Ex GW D gid sk #c #r1 #r2.
+     G_commit(GW, D, gid, sk)@c
+     & RevPUF(D)@r1 & r1 < c
+     & RevNVM(D)@r2 & r2 < c
+     & not (Ex #r. RevKGC(D)@r)
+     & not (Ex #r. RevGW(GW)@r)
+     & not (Ex tid #t. D_commit(D, GW, tid, sk)@t)"
+
+end
