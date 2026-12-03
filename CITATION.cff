@@ -9,25 +9,24 @@
   "url": "https://doi.org/10.5281/zenodo.24753564",
   "authors": [
     {
-      "family-names": "Lu",
-      "given-names": "Dongyu",
-      "affiliation": "Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China"
-    },
-    {
       "family-names": "Yang",
       "given-names": "Guizheng",
       "affiliation": "Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China",
-      "email": "ygz@hcnu.edu.cn"
+      "email": "ygz@hcnu.edu.cn",
+      "orcid": "https://orcid.org/0009-0006-6585-7015"
     },
     {
       "family-names": "Tan",
       "given-names": "Kejiu",
-      "affiliation": "Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China"
+      "affiliation": "Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China",
+      "email": "tankejiu@hcnu.edu.cn",
+      "orcid": "https://orcid.org/0009-0004-3140-8452"
     },
     {
       "family-names": "Luo",
       "given-names": "Chengdong",
-      "affiliation": "Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China"
+      "affiliation": "Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China",
+      "orcid": "https://orcid.org/0009-0002-7519-886X"
     },
     {
       "family-names": "Wang",
@@ -37,7 +36,8 @@
     {
       "family-names": "Zhou",
       "given-names": "Jingsong",
-      "affiliation": "Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China"
+      "affiliation": "Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China",
+      "orcid": "https://orcid.org/0009-0001-8501-4959"
     }
   ],
   "abstract": "Reproducibility software accompanying the PCL-AKA manuscript: Tamarin models and archived proof output, a C/OpenSSL reference benchmark, recorded measurements, and Python figure-generation code. The PCL-AKA symbolic model assumes honest enrollment and fixed public-key bindings. PUF responses and fuzzy-extractor BER experiments are software simulations. The archived OpenSSL 3.0.13 measurements use AES-128-GCM when SM4-GCM is unavailable.",

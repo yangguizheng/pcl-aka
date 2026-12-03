@@ -4,9 +4,9 @@
 
 Reproducibility materials for **PCL-AKA: A PUF-Anchored, Escrow-Free Certificateless Authenticated Key Agreement Scheme with Machine-Checked Security for IoT**.
 
-**Authors:** Dongyu Lu, Guizheng Yang, Kejiu Tan, Chengdong Luo, Caixia Wang, and Jingsong Zhou.  
+**Authors:** Guizheng Yang, Kejiu Tan, Chengdong Luo, Caixia Wang, and Jingsong Zhou.  
 **Affiliation:** Center for Modern Educational Technology, Hechi University, Yizhou, Guangxi 546300, China.  
-**Corresponding author:** Guizheng Yang, ygz@hcnu.edu.cn.  
+**Corresponding author:** Kejiu Tan, tankejiu@hcnu.edu.cn.  
 **Target journal:** *Journal of Information Security and Applications* (Elsevier).  
 **Software version:** 1.0.0.  
 **Repository:** https://github.com/yangguizheng/pcl-aka  
@@ -110,8 +110,8 @@ Figures retain the manuscript's protocol annotations, communication counts, and 
 The software and accompanying release materials are distributed under the [MIT License](LICENSE). GitHub citation metadata is provided in [CITATION.cff](CITATION.cff). Cite the archived software release using its Zenodo DOI:
 
 ```bibtex
-@software{lu2026pclaka,
-  author = {Lu, Dongyu and Yang, Guizheng and Tan, Kejiu and Luo, Chengdong and Wang, Caixia and Zhou, Jingsong},
+@software{yang2026pclaka,
+  author = {Yang, Guizheng and Tan, Kejiu and Luo, Chengdong and Wang, Caixia and Zhou, Jingsong},
   title = {{PCL-AKA}: A {PUF}-Anchored, Escrow-Free Certificateless Authenticated Key Agreement Scheme with Machine-Checked Security for {IoT}},
   year = {2026},
   version = {1.0.0},
